@@ -45,16 +45,18 @@ stop() {
       pkill -f "$DAEMON" 2>/dev/null
       sleep 1
       php "$DAEMON" --save
-      php "$DAEMON" --auto
+      touch "$RAM/handoff.pending"
     fi
     rm -f "$PIDFILE" "$RAM/stop"
-    echo "iDRAC Fan Curves stopped - fans back on Dell automatic control"
-  else
-    echo "iDRAC Fan Curves not running"
   fi
-  if pgrep -f "$DAEMON" >/dev/null; then        # strays without the lock (older versions)
-    pkill -f "$DAEMON"; sleep 1; php "$DAEMON" --auto
+  if pgrep -f "$DAEMON" >/dev/null; then
+    pkill -f "$DAEMON"; sleep 1; touch "$RAM/handoff.pending"
   fi
+  if [ -e "$RAM/handoff.pending" ]; then
+    php "$DAEMON" --auto || { echo 'ALARM: Dell auto handoff pending' >&2; return 1; }
+    rm -f "$RAM/handoff.pending"
+  fi
+  echo 'iDRAC Fan Curves stopped'
 }
 
 case "$1" in

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Plugin>
-  <Name>iDRAC Fan Curves</Name>
+  <Name>iDRAC Fan Curves Enhanced</Name>
   <Overview>Quiet, temperature-driven fan control for Dell PowerEdge servers (iDRAC 7/8: R720, R730, R730XD and similar). Draw a fan curve for CPU, inlet, exhaust or NVIDIA GPU temperature, or hold a fixed speed, from a Settings page and a Dashboard tile - no Docker container.
 
 - Bar-style curve editor with presets and two custom curve slots; changes apply straight away
@@ -14,13 +14,13 @@ Supported hardware: Dell PowerEdge 13th generation (iDRAC 8: R630, R730, R730xd,
 Requires the IPMI plugin (SimonFair) for its freeipmi tools; keep that plugin's own Fan Control switched off. The optional GPU curve needs the Nvidia Driver plugin (NVIDIA cards only).
 
 Not affiliated with or endorsed by Dell Technologies or Lime Technology. Unraid is a registered trademark of Lime Technology, Inc.</Overview>
-  <PluginURL>https://raw.githubusercontent.com/bentanvil/idrac-fan-curves/main/idrac-fan-curves.plg</PluginURL>
+  <PluginURL>https://raw.githubusercontent.com/ArcReactorKC/idrac-fan-curves-enhanced/main/idrac-fan-curves.plg</PluginURL>
   <PluginAuthor>bentanvil</PluginAuthor>
-  <Support>https://github.com/bentanvil/idrac-fan-curves/issues</Support>
-  <Project>https://github.com/bentanvil/idrac-fan-curves</Project>
-  <ReadMe>https://raw.githubusercontent.com/bentanvil/idrac-fan-curves/main/README.md</ReadMe>
+  <Support>https://github.com/ArcReactorKC/idrac-fan-curves-enhanced/issues</Support>
+  <Project>https://github.com/ArcReactorKC/idrac-fan-curves-enhanced</Project>
+  <ReadMe>https://raw.githubusercontent.com/ArcReactorKC/idrac-fan-curves-enhanced/main/README.md</ReadMe>
   <Category>Tools:System</Category>
-  <Icon>https://raw.githubusercontent.com/bentanvil/idrac-fan-curves/main/icon.png</Icon>
+  <Icon>https://raw.githubusercontent.com/ArcReactorKC/idrac-fan-curves-enhanced/main/icon.png</Icon>
   <License>MIT</License>
-  <Screenshot>https://raw.githubusercontent.com/bentanvil/idrac-fan-curves/main/docs/screenshot.png</Screenshot>
+  <Screenshot>https://raw.githubusercontent.com/ArcReactorKC/idrac-fan-curves-enhanced/main/docs/screenshot.png</Screenshot>
 </Plugin>

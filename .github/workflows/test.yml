@@ -6,6 +6,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: php tests/test_engine.php
+      - run: php tests/test_guard.php
+      - run: python3 tests/simulate.py
+      - run: php tests/test_storage.php
+      - run: python3 -m unittest discover -s tests -p test_bridge.py
       - name: Check the published package matches the .plg
         run: |
           f=$(sed -n 's/.*ENTITY version *"\([^"]*\)".*/\1/p' idrac-fan-curves.plg)

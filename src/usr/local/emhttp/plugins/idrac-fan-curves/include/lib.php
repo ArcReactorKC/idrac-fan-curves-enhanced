@@ -348,6 +348,7 @@ class IfcIpmi
     {
         $this->simT0 = microtime(true);
         $this->backend = getenv('IFC_SIM') ? 'sim' : (self::find('ipmi-raw') && self::find('ipmi-sensors') ? 'freeipmi' : (self::find('ipmitool') ? 'ipmitool' : 'none'));
+        if ($s['idrac_host'] !== '' && $this->backend==='freeipmi') $this->backend=self::find('ipmitool')?'ipmitool':'none';
         if ($s['idrac_host'] !== '') $this->net = [$s['idrac_host'], $s['idrac_user'], $s['idrac_pass']];
     }
 
@@ -383,7 +384,7 @@ class IfcIpmi
 
     private function freeipmiNet(): array
     {
-        return $this->net ? ['-h', $this->net[0], '-u', $this->net[1], '-p', $this->net[2], '-D', 'LAN_2_0'] : [];
+        return []; // FreeIPMI is local-only
     }
 
     private function ipmitool(array $args, int $timeout = 20): string
@@ -745,6 +746,7 @@ class IfcHistory
 /* ------------------------------------------------------------------ controller */
 
 /** One control cycle: read temps, work out a fan speed, push it to the iDRAC. */
+require_once __DIR__.'/guard.php';
 class IfcController
 {
     public array $state = ['mode' => null, 'applied_pct' => null, 'dell_auto' => true, 'failsafe' => false, 'error' => null,
@@ -803,13 +805,38 @@ class IfcController
         }
     }
 
+    private ?IfcGuard $guard = null;
+    private array $policy = [], $storage = [];
+    private ?string $fault = null;
+
+    public function fault(string $message): void {
+        $this->fault ??= $message;
+        $this->safeDell();
+        $this->guard?->command(null,microtime(true));
+        $this->state = array_replace($this->state,['error'=>$this->fault,'ts'=>microtime(true),
+            'applied_pct'=>null,'candidate_pct'=>null,'failsafe'=>true,'monitor'=>true,
+            'dell_auto'=>$this->dellAuto===true,'temps'=>[],'readings'=>null]);
+        if ($this->dellAuto!==true) $this->state['error'].='; Dell handoff NOT confirmed';
+    }
+
+    public function supervise(array $s,array $policy,array $storage): void {
+        $this->guard ??= new IfcGuard();
+        $this->policy=$policy;
+        $this->storage=$storage;
+        try {
+            if ($this->fault!==null) throw new RuntimeException($this->fault);
+            $this->cycle($s);
+            $this->guard->command($this->state['applied_pct'],microtime(true));
+        } catch (Throwable $e) { $this->fault($e->getMessage()); }
+    }
+
     public function cycle(array $s): void
     {
         $jump = $this->jump;
         $this->jump = false;
         if ($jump) { $this->smooth = []; $this->recent = []; }
 
-        if ($this->pcieApplied !== $s['disable_pcie_cooling']) {
+        if (!$this->guard && $this->pcieApplied !== $s['disable_pcie_cooling']) {
             try {
                 $this->ipmi->setPcieCooling(!$s['disable_pcie_cooling']);
             } catch (IfcIpmiError $e) {
@@ -824,6 +851,7 @@ class IfcController
             $r = $this->ipmi->read($gpu);
             $this->failures = 0;
         } catch (IfcIpmiError $e) {
+            if ($this->guard) throw $e;
             $this->failures++;
             ifc_log("Sensor read failed ($this->failures): " . $e->getMessage());
             if ($this->failures >= IFC_MAX_READ_FAILURES) $this->safeDell();
@@ -832,6 +860,16 @@ class IfcController
             return;
         }
 
+        if ($this->guard) {
+            $floor=$this->guard->evaluate($this->policy,$s,$r,$this->storage,microtime(true));
+            $raw=ifc_curve_target($s,$r)[0]??0;
+            $this->state['temps']=$this->guard->temps;
+            $this->state['monitor']=$this->guard->monitor;
+            $this->state['candidate_pct']=ceil(max($floor,$raw,$s['min_pct']));
+            if ($this->guard->monitor) $s['mode']='auto';
+            if ($s['mode']==='fixed') throw new RuntimeException('Fixed mode blocked by guard');
+            if ($s['mode']==='curve' && ($s['max_pct']<100 || $s['interval_s']>10)) throw new RuntimeException('Require maximum 100% and interval <=10s');
+        }
         $cpu = ifc_sensor($r, 'cpu');
         if ($cpu !== null && $cpu >= $s['failsafe_c'] && !$this->failsafe) {
             ifc_log(sprintf('Failsafe: CPU %.0f C >= %.0f C - Dell takes over', $cpu, $s['failsafe_c']), true);
@@ -862,6 +900,7 @@ class IfcController
                 // highest speed the curve has asked for over the hold time, so load that comes and goes
                 // settles at one steady speed instead of making the fans wind up and down.
                 $keep = max(1, (int)ceil($s['hold_down_s'] / max(1, $s['interval_s'])));
+                if ($this->guard) $target = max($target, $floor, $raw);
                 $this->recent[] = $target;
                 if (count($this->recent) > $keep) $this->recent = array_slice($this->recent, -$keep);
                 $cur = $this->current;
@@ -874,6 +913,10 @@ class IfcController
                 else $new = $cur - min(-$diff, max($s['ramp_down_pct'], $step));
             }
             $new = max($s['min_pct'], min($s['max_pct'], $new));
+            if ($this->guard) {
+                if ($floor>$new) $driver='guard';
+                $new=ceil(max($floor,$new,$raw)); // no upward lag on thermal demand
+            }
             $this->current = $new;
             $applied = (int)round($new);
             $this->toSpeed($applied);

@@ -8,6 +8,17 @@
 require_once dirname(__DIR__) . '/include/lib.php';
 
 $s = ifc_settings();
+$pending=IFC_RAM.'/handoff.pending';
+if (is_file($pending)) {
+    try {
+        (new IfcIpmi($s))->setAuto();
+        unlink($pending);
+    } catch (Throwable $e) {
+        ifc_log('ALARM: automatic handoff still pending',true);
+        exit(1);
+    }
+    exit(0);
+}
 if (!$s['enabled']) exit(0);
 
 $running = ifc_lock_held();               // the daemon holds this lock for as long as it lives

@@ -54,6 +54,7 @@ function ifc_action_calibration(): array
 
 function ifc_action_calibrate(): array
 {
+    throw new IfcActionError('Calibration disabled for guarded operation',409);
     if (!ifc_daemon_pid()) throw new IfcActionError("iDRAC Fan Curves isn't running", 409);
     if (!empty(ifc_state()['calibrating']) || file_exists(IFC_CAL_REQ)) throw new IfcActionError('Calibration already running', 409);
     @touch(IFC_CAL_REQ);

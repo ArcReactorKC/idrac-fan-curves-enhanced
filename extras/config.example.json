@@ -1,0 +1,20 @@
+{
+  "poll_s": 30,
+  "max_age_s": 300,
+  "ssh": {
+    "host": "unraid.example",
+    "user": "root",
+    "port": 22,
+    "identity_file": "/etc/idrac-bridge/id_ed25519",
+    "known_hosts": "/etc/idrac-bridge/known_hosts"
+  },
+  "mqtt": {
+    "config_dir": "/etc/idrac-bridge/mqtt",
+    "topic": "idrac-fan-curves"
+  },
+  "idrac": {
+    "host": "idrac.example",
+    "user": "fanwatch",
+    "password_file": "/etc/idrac-bridge/ipmi-password"
+  }
+}

@@ -1,0 +1,18 @@
+[Unit]
+Description=iDRAC Fan Curves watchdog and Home Assistant bridge
+Wants=network-online.target time-sync.target
+After=network-online.target time-sync.target
+
+[Service]
+User=idrac-bridge
+# Dry run. Add --arm to the end of this line only after the dry-run test in README.md.
+ExecStart=/usr/bin/python3 /opt/idrac-bridge/idrac_bridge.py /etc/idrac-bridge/config.json
+Restart=always
+RestartSec=30
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

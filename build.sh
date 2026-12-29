@@ -18,9 +18,12 @@ if [[ -z $VERSION ]]; then
   fi
 fi
 php tests/test_engine.php
+php tests/test_guard.php
+php tests/test_storage.php
 NAME=idrac-fan-curves-$VERSION-x86_64-1
 TMP=$(mktemp -d)
 cp -a src/. "$TMP/"
+find "$TMP" -type f -exec chmod 0644 {} +
 sed -i "s/@VERSION@/$VERSION/" "$TMP/usr/local/emhttp/plugins/idrac-fan-curves/include/lib.php"
 chmod 0755 "$TMP"/usr/local/emhttp/plugins/idrac-fan-curves/scripts/{idracfand,rc.idrac-fan-curves,watchdog} "$TMP/install/doinst.sh"
 find "$TMP" -type d -exec chmod 0755 {} +
@@ -35,5 +38,5 @@ rm -rf "$TMP"
 MD5=$(md5sum "archive/$NAME.txz" | cut -c1-32)
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@MD5@/$MD5/" idrac-fan-curves.plg.in > idrac-fan-curves.plg
 # keep only the newest few packages in the repo
-ls -1t archive/idrac-fan-curves-*.txz | tail -n +4 | xargs -r rm -f
+# Retain upstream archives for provenance.
 echo "Built archive/$NAME.txz ($MD5) and idrac-fan-curves.plg $VERSION"
