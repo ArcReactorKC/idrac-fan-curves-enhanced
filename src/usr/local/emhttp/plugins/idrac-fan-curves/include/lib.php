@@ -810,8 +810,9 @@ class IfcController
     private ?string $fault = null;
 
     public function fault(string $message): void {
+        $first=$this->fault===null;
         $this->fault ??= $message;
-        $this->safeDell();
+        if ($first || $this->dellAuto!==true) $this->safeDell();
         $this->guard?->command(null,microtime(true));
         $this->state = array_replace($this->state,['error'=>$this->fault,'ts'=>microtime(true),
             'applied_pct'=>null,'candidate_pct'=>null,'failsafe'=>true,'monitor'=>true,

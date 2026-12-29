@@ -20,6 +20,7 @@ fi
 php tests/test_engine.php
 php tests/test_guard.php
 php tests/test_storage.php
+php tests/test_cache.php
 NAME=idrac-fan-curves-$VERSION-x86_64-1
 TMP=$(mktemp -d)
 cp -a src/. "$TMP/"

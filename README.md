@@ -12,6 +12,10 @@ This fork keeps the upstream dashboard and curve editor. The daemon starts with 
 - Sensor, actuator and inventory faults request Dell control and latch for the daemon lifetime. Inspect the alarm, fix the issue, disarm and restart. Watchdog restarts clear process state. CPU thermal trips retain upstream hysteresis. Neither a local daemon nor cron can guarantee handoff during a kernel hang, power loss or failed IPMI link.
 - [Independent watchdog and Home Assistant bridge](extras/README.md). The daemon writes `/var/local/idrac-fan-curves/heartbeat.json` locally. No external services are contacted by default.
 
+## Storage telemetry (2026.12.29.01)
+
+The daemon launches separate CLI workers for NVMe (15 s), controller (30 s) and disk inventory (60 s); actual starts are quantized to the control loop. The disk job also queries the controller list. A failed query retains the last complete sample and holds at least 40% or the prior command, whichever is higher, while armed. At twice the sampling interval, or without an initial reading, the controller requests Dell auto. After a stale trip it requires two consecutive fresh samples from the affected provider. Invalid individual readings, fan faults and missing configured devices still latch. Check `storage_health` in the heartbeat for ages and errors. A slow cold start may leave Dell auto active until data arrives.
+
 ## Commissioning
 
 Use the fork's `idrac-fan-curves.plg` only on a test host first. Prefer local IPMI. For remote access use ipmitool, not FreeIPMI; restrict access to settings and the management LAN. Check actual fan RPM and Dell control with an independent management session before and after every change.

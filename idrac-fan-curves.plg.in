@@ -17,6 +17,9 @@
 <CHANGES>
 ##iDRAC Fan Curves
 ###@VERSION@
+- Nonblocking storage workers, stale-data fallback, recovery hysteresis and sensor ages.
+
+###2026.12.29
 - Enhanced preview: Dell auto by default, guarded storage and fan feedback, watchdog telemetry. Do not co-install upstream.
 
 ###2026.12.02

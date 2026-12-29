@@ -2,8 +2,8 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "idrac-fan-curves">
 <!ENTITY author    "ArcReactorKC (based on bentanvil)">
-<!ENTITY version   "2026.12.29">
-<!ENTITY md5       "597d9e34cd3fa3f6795ad71a753296d5">
+<!ENTITY version   "2026.12.29.01">
+<!ENTITY md5       "98728a6f71947116af08507303512bb2">
 <!ENTITY launch    "Settings/iDRACFanCurves">
 <!ENTITY gitURL    "https://raw.githubusercontent.com/ArcReactorKC/idrac-fan-curves-enhanced/main">
 <!ENTITY pluginURL "&gitURL;/&name;.plg">
@@ -16,6 +16,9 @@
 
 <CHANGES>
 ##iDRAC Fan Curves
+###2026.12.29.01
+- Nonblocking storage workers, stale-data fallback, recovery hysteresis and sensor ages.
+
 ###2026.12.29
 - Enhanced preview: Dell auto by default, guarded storage and fan feedback, watchdog telemetry. Do not co-install upstream.
 

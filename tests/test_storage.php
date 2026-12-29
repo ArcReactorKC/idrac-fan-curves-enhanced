@@ -122,6 +122,17 @@ check('nvme by serial, zero/missing/absurd null', read_storage($cfg) === ['nvme:
 perccli([hw(58, 51)], $ok);
 $r = read_storage(['perc' => true, 'nvme' => true]);
 check('both sources together', is_array($r) && count($r) === 11 && $r['perc:c0:roc'] === 58.0 && $r['nvme:12345'] === 44.0);
+define('IFC_RAM',$tmp);
+require __DIR__.'/../src/usr/local/emhttp/plugins/idrac-fan-curves/include/cache.php';
+perccli([hw(58,51)],$ok,'sleep 1');
+$cache=new IfcCache(); $start=microtime(true);
+[$values,$health,$blocked]=$cache->tick(['perc'=>true,'nvme'=>true]);
+check('does not wait on CLI', $blocked && microtime(true)-$start<0.9);
+do {
+    usleep(100000);
+    [$values,$health,$blocked]=$cache->tick(['perc'=>true,'nvme'=>true]);
+} while ($blocked && microtime(true)-$start<8);
+check('async workers agree with synchronous reference', !$blocked && $values==$r);
 putenv('IFC_PERCCLI=/nonexistent');
 check('one source missing fails the whole read', refused(read_storage(['perc' => true, 'nvme' => true]), 'perccli64 not found'));
 nvme('nvme11', "12345\n", ['hwmon1/temp1_input' => "50000\n"]);

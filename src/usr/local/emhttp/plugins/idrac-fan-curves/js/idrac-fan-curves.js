@@ -49,6 +49,7 @@ async function refresh() {
   b.textContent = s.failsafe ? "FAILSAFE – Dell auto" : {auto:"Dell auto", fixed:"Fixed", curve:"Curve"}[s.mode] + (s.driver && s.mode==="curve" ? ` · ${SENS[s.driver]} leads` : "");
   const summary = document.getElementById('guard-summary');
   if (summary) summary.textContent = [s.monitor === false ? 'Guard armed' : 'Monitor only',
+    ...Object.entries(s.storage_health || {}).map(([k,v])=>`${k}: ${v.state} (${v.age_s ?? '–'}s)`),
     'Raw demand: ' + (s.candidate_pct ?? '–') + '%',
     ...Object.entries(s.temps || {}).filter(([k])=>!['gpu','inlet','cpu','exhaust'].includes(k)).map(([k,v])=>`${k}: ${v ?? 'invalid'} °C`)
   ].join(' · ');

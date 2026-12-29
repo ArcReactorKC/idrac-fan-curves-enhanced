@@ -9,6 +9,7 @@ jobs:
       - run: php tests/test_guard.php
       - run: python3 tests/simulate.py
       - run: php tests/test_storage.php
+      - run: php tests/test_cache.php
       - run: python3 -m unittest discover -s tests -p test_bridge.py
       - name: Check the published package matches the .plg
         run: |

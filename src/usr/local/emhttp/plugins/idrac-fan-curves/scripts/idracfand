@@ -46,7 +46,9 @@ $dir = ifc_data_dir($s);
 $cal = new IfcCalibration($dir ? "$dir/calibration.json" : null);
 $hist = new IfcHistory(IFC_RAM, $s['history_days']);
 $hist->restore($dir);
-require_once IFC_PLUGIN.'/include/storage.php';
+require_once IFC_PLUGIN.'/include/cache.php';
+$cache=new IfcCache();
+$lastNote='';
 $ctl = new IfcController($ipmi, $cal, $hist);
 $ctl->stopCheck = fn() => file_exists(IFC_STOP);
 $writeState = function () use ($ctl, $ipmi) {
@@ -112,8 +114,22 @@ while (true) {
         if (($policy['armed']??false)!==true || $s['mode']==='auto') {
             if ($ctl->dellAuto!==true) $ctl->safeDell();
         }
-        $storage=ifc_storage($policy);
+        [$storage,$health,$blocked,$degraded,$note]=$cache->tick($policy);
+        if ($note!==$lastNote) {
+            ifc_log('Storage telemetry: '.($note?:'healthy'),true);
+            $lastNote=$note;
+        }
+        if ($blocked) {
+            $policy['armed']=false;
+            $policy['storage']=[];
+            $storage=[];
+        } elseif ($degraded) {
+            // Never step down on a failed read, even if the previous demand exceeded the floor.
+            $s['min_pct']=max(40,$s['min_pct'],$ctl->state['applied_pct']??0);
+        }
         $ctl->supervise($s,$policy,$storage);
+        $ctl->state['storage_health']=$health;
+        if ($note!=='' && empty($ctl->state['error'])) $ctl->state['error']=$note;
     } catch (Throwable $e) {
         ifc_log('Control cycle crashed: ' . $e->getMessage() . ' @' . basename($e->getFile()) . ':' . $e->getLine(), true);
         $ctl->fault('Control or sensor error; see local log');

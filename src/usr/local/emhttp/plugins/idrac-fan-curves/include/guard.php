@@ -6,7 +6,7 @@ function ifc_heartbeat(array $state): array {
     return ['ts'=>(int)($state['ts']??0),'mode'=>$state['mode']??'unknown',
         'monitor'=>$state['monitor']??true,'command_pct'=>$state['applied_pct']??null,
         'temperatures'=>(object)($state['temps']??[]),'rpm'=>(object)($state['readings']['fans']??[]),
-        'alarm'=>$alarm,'candidate_pct'=>$state['candidate_pct']??null];
+        'storage_health'=>$state['storage_health']??[], 'alarm'=>$alarm,'candidate_pct'=>$state['candidate_pct']??null];
 }
 
 final class IfcGuard {

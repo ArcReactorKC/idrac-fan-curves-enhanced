@@ -84,12 +84,12 @@ function ifc_storage_perccli(string $bin, string $target, float $deadline): arra
     return $out;
 }
 
-function ifc_storage_perc(): array
+function ifc_storage_perc(string $part='all'): array
 {
     $bin = ifc_storage_perccli_path();
     $deadline = hrtime(true) / 1e9 + ((float)getenv('IFC_STORAGE_TIMEOUT') ?: IFC_STORAGE_TIMEOUT_S);
     $controllers = ifc_storage_perccli($bin, '/cALL', $deadline);
-    $disks = ifc_storage_perccli($bin, '/cALL/eALL/sALL', $deadline);
+    $disks = $part==='controller'?[]:ifc_storage_perccli($bin, '/cALL/eALL/sALL', $deadline);
     $out = [];
     foreach ($controllers as $c => $data) {
         $out += ["perc:c$c:controller" => null, "perc:c$c:roc" => null];
@@ -99,6 +99,8 @@ function ifc_storage_perc(): array
             }
         }
     }
+    if ($part==='controller') return $out;
+    if ($part==='disks') $out=[];
     foreach ($controllers as $c => $_) {
         $found = false;
         foreach ($disks[$c] ?? [] as $k => $v) {
